@@ -8,7 +8,7 @@ from utils.funcs import safe_edit
 
 router = Router(name='titles_callback')
 
-@router.callback_query(F.data == 'titles')
+@router.callback_query(F.data == 'titles_menu')
 async def show_titles(callback: CallbackQuery) -> None:
     user = await db.get_user(callback.from_user.id)
     await callback.answer()
@@ -20,7 +20,7 @@ async def show_titles(callback: CallbackQuery) -> None:
     )
 
 
-@router.callback_query(F.data.startswith('title:equip:'))
+@router.callback_query(F.data.startswith('equip_title:'))
 async def equip_title(callback: CallbackQuery) -> None:
     title_id = str(callback.data).split(':')[2]
     user = await db.get_user(callback.from_user.id)

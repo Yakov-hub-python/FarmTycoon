@@ -6,12 +6,13 @@ import logic.format as fmt
 import logic.expand as expand_logic
 import logic.upgrades as upg_logic
 import logic.lootbox as lootbox_logic
+from models import User, Slot
 
-def _slot_label(i: int, slot: dict | None, user) -> str:
+def _slot_label(i: int, slot: Slot | None, user: User) -> str:
     if slot is None:
         return f"🌱{i + 1}"
     
-    crop = CROPS.get(slot['crop'])
+    crop = CROPS.get(slot.crop)
     if not crop:
         return f"🌱{i + 1}"
     
@@ -56,11 +57,9 @@ def after_harvest_kb() -> InlineKeyboardMarkup:
 def farm_kb(user) -> InlineKeyboardMarkup:
     rows = []
     
-    # 1. Собрать всё
     if any(time_logic.is_ready(slot, user) for slot in user.slots):
         rows.append([InlineKeyboardButton(text='🧺 Собрать всё', callback_data='harvest_all')])
         
-    # 2. Слоты (по 2 в ряд)
     slot_btns = [
         InlineKeyboardButton(text=_slot_label(i, slot, user), callback_data=f"slot:{i}")
         for i, slot in enumerate(user.slots)
@@ -68,8 +67,7 @@ def farm_kb(user) -> InlineKeyboardMarkup:
     for i in range(0, len(slot_btns), 3):
         rows.append(slot_btns[i:i+3])
         
-    # 3. Расширение фермы
-    lab_slots = user.upgrades.get('land', 0)
+    lab_slots = user.upgrades.land
     money_slots = len(user.slots) - lab_slots
     
     if money_slots < SLOT_MAX_COUNT:
@@ -81,7 +79,6 @@ def farm_kb(user) -> InlineKeyboardMarkup:
             )
         ])
     else:
-        # Если лимит достигнут, показываем заглушку
         rows.append([
             InlineKeyboardButton(
                 text="🟫 Расширение — MAX ✅", 
@@ -89,7 +86,6 @@ def farm_kb(user) -> InlineKeyboardMarkup:
             )
         ])
         
-    # 4. Обновить и меню
     rows.append([InlineKeyboardButton(text='🔄 Обновить', callback_data='farm')])
     rows.append([
         InlineKeyboardButton(text='🛒 Магазин', callback_data='shop'),
@@ -175,12 +171,12 @@ def profile_kb() -> InlineKeyboardMarkup:
 
 def _upgrade_button(user, key: str) -> tuple[str, str]:
     cfg = LAB_UPGRADES[key]
-    level = user.upgrades.get(key, 0)
+    level = getattr(user.upgrades, key, 0)
     price = upg_logic.get_upgrade_price(user, key)
     cd = upg_logic.get_upgrade_cooldown_left(user, key)
     
     if level >= cfg['max_level']:
-        return f"{cfg['emoji']} {cfg['name']} · MAX", 'lab_noop'
+        return f"{cfg['emoji']} {cfg['name']} · MAX", 'lab:noop'
     if cd > 0:
         return f"{cfg['emoji']} · ⏱ {fmt.format_short_time(cd)}", f"lab_cd_{key}"
     if price is not None and user.coin < price:
@@ -202,7 +198,7 @@ def upgrade_kb(user) -> InlineKeyboardMarkup:
         row2.append(InlineKeyboardButton(text=text, callback_data=cb))
         
     row3 = [
-        InlineKeyboardButton(text='🔄 Обновить', callback_data='lab_refresh'),
+        InlineKeyboardButton(text='🔄 Обновить', callback_data='lab:refresh'),
         InlineKeyboardButton(text='⬅️ В меню', callback_data='menu')
     ]
     

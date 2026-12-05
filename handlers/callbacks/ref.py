@@ -12,4 +12,4 @@ router = Router(name='ref_callback')
 async def show_friends_menu(callback: CallbackQuery):
     await callback.answer()
     user = await get_user(callback.from_user.id)
-    await safe_edit(callback.message, friends_text(user), parse_mode='HTML', repy_markup=friends_kb(user))
+    await safe_edit(callback.message, friends_text(user), parse_mode='HTML', reply_markup=friends_kb(user))

@@ -1,6 +1,7 @@
 __pycache__/
 *.pyc
 .env
+migrate.py
 database.json
 database.json.tmp
 *.corrupt

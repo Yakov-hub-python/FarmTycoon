@@ -13,14 +13,13 @@ router = Router(name='daily_callback')
 
 @router.callback_query(F.data == 'daily')
 async def show_daily_menu(callback: CallbackQuery):
-    callback.answer()
+    await callback.answer()
     user = await get_user(callback.from_user.id)
     state = get_streak_state(user, now())
     await safe_edit(callback.message, daily_text(user, state), reply_markup=daily_kb(state), parse_mode='HTML')
 
 @router.callback_query(F.data == 'daily_claim')
 async def show_daily_claiming(callback: CallbackQuery):
-    await callback.answer()
     user = await get_user(callback.from_user.id)
     result = claim(user, now())
     if result['reward'] > 0:

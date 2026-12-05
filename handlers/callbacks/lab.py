@@ -14,9 +14,9 @@ router = Router(name='lab_callback')
 @router.callback_query(F.data == 'lab')
 async def show_lab(callback: CallbackQuery):
     user = await get_user(callback.from_user.id)
-    return safe_edit(callback.message, upgrade_text(user), reply_markup=upgrade_kb, parse_mode='HTML')
+    return await safe_edit(callback.message, upgrade_text(user), reply_markup=upgrade_kb(user), parse_mode='HTML')
 
-@router.callback_query(F.data.startWith('lab_'))
+@router.callback_query(F.data.startswith('lab_'))
 async def lab_upgrade(callback: CallbackQuery):
     args = str(callback.data).split('_')
     action: Literal['buy', 'cd', 'poor'] = args[1] #type: ignore
@@ -30,7 +30,7 @@ async def lab_upgrade(callback: CallbackQuery):
             await safe_edit(callback.message, upgrade_text(user), reply_markup=upgrade_kb, parse_mode='HTML')
         else:
             map = {
-                'cooldown': f'⏱ Через ${format.format_time(int(res['left_sec']))}',
+                'cooldown': f'⏱ Через {format.format_short_time(int(res["left_sec"]))}',  # type: ignore,
                 'not_enough_coins': '💰 Не хватает монет',
                 'max_level': '✅ Максимум',
                 'invalid_key': '❌ Ошибка',
@@ -46,7 +46,7 @@ async def lab_upgrade(callback: CallbackQuery):
     if action == 'poor':
         price = upgrades.get_upgrade_price(user, key) or 0
         need = max(0, price - user.coin)
-        await callback.answer(f'💰 Не хватает ${format.format_number(need)} монет')
+        await callback.answer(f'💰 Не хватает {format.format_number(need)} монет')
         return
 
 @router.callback_query(F.data == 'lab:refresh')

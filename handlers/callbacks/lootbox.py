@@ -16,22 +16,22 @@ async def show_lootbox_menu(callback: CallbackQuery):
     user = await get_user(callback.from_user.id)
     await safe_edit(callback.message, lootbox_text(user), parse_mode='HTML', reply_markup=lootbox_kb())
 
-@router.callback_query(F.data.startWith('lootbox_open:'))
+@router.callback_query(F.data.startswith('lootbox_open:'))
 async def show_lootbox_opening(callback: CallbackQuery):
     lootbox_key = str(callback.data).split(':')[1]
     user = await get_user(callback.from_user.id)
     result = open_lootbox(user, lootbox_key)
     if not result['ok']:
         if result['error'] == 'not_enough_coins':
-            return callback.answer(f'❌ Недостаточно монет. Нужно {format_short_number(result['price'])} монет', show_alert=True)
+            return await callback.answer(f'❌ Недостаточно монет. Нужно {format_short_number(result['price'])} монет', show_alert=True)
         elif result['error'] == 'invalid_lootbox':
-            return callback.answer(f'❌ Неверный кейс', show_alert=True)
+            return await callback.answer(f'❌ Неверный кейс', show_alert=True)
         elif result['error'] == 'empty_drops':
-            return callback.answer(f'❌ Ошибка в конфиге', show_alert=True)
+            return await callback.answer(f'❌ Ошибка в конфиге', show_alert=True)
         elif result['error'] == 'empty_seed_pool':
-            return callback.answer(f'❌ Ошибка в конфиге', show_alert=True)
+            return await callback.answer(f'❌ Ошибка в конфиге', show_alert=True)
         print('Unknown lootbox error:', result['error'])
-        return callback.answer('❌ Неизвестная ошибка', show_alert=True)
+        return await callback.answer('❌ Неизвестная ошибка', show_alert=True)
     await save_user(user)
     await callback.answer(f'{result['text']}', show_alert=True)
     await show_lootbox_menu(callback)

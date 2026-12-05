@@ -166,21 +166,21 @@ def top_harvest_text(users: list[User]) -> str:
     lines = []
     for i, u in enumerate(users):
         name = display_name(u)
-        crop = CROPS.get(u.stats.get('best_crop')) #type: ignore
-        mutation = MUTATIONS.get(u.stats.get('best_mutation')) #type: ignore
+        crop = CROPS.get(u.stats.best_crop) if u.stats.best_crop else None
+        mutation = MUTATIONS.get(u.stats.best_mutation) if u.stats.best_mutation else None
         
-        best_harvest = u.stats.get('best_harvest', 0)
+        best_harvest = u.stats.best_harvest
         
         if not crop or not mutation:
-            lines.append(f"{i + 1}. <b>{name}</b> — {fmt.format_short_number(best_harvest)}") #type: ignore
+            lines.append(f"{i + 1}. <b>{name}</b> — {fmt.format_short_number(best_harvest)}")
             continue
             
         mut_text = f"{mutation['emoji']} " if mutation['emoji'] else ""
         crop_text = f"{mut_text}{crop['emoji']}"
-        weight = float(u.stats.get('best_weight', 0)) #type: ignore
+        weight = float(u.stats.best_weight)
         weight_text = f" {weight:.1f} кг" if weight > 0 else ""
         
-        lines.append(f"{i + 1}. <b>{name}</b> — {fmt.format_short_number(best_harvest)} ({crop_text}{weight_text})") #type: ignore
+        lines.append(f"{i + 1}. <b>{name}</b> — {fmt.format_short_number(best_harvest)} ({crop_text}{weight_text})")
         
     return f"🏆 <b>ТОП УРОЖАЕВ</b>\n(Лучший сбор за раз)\n\n" + "\n".join(lines)
 
@@ -227,16 +227,16 @@ def me_text(user: User) -> str:
     left_time_vip = user.vip_until - time_logic.now() if is_vip else 0
     
     best_harvest_str = 'Пока нет рекордов'
-    if user.stats and user.stats.get('best_harvest', 0) > 0: #type: ignore
-        crop = CROPS.get(user.stats.get('best_crop')) #type: ignore
-        mut = MUTATIONS.get(user.stats.get('best_mutation')) #type: ignore
-        weight = f"{user.stats.get('best_weight', 0):.1f} кг" if user.stats.get('best_weight') else ''
+    if user.stats and user.stats.best_harvest > 0:
+        crop = CROPS.get(user.stats.best_crop) if user.stats.best_crop else None
+        mut = MUTATIONS.get(user.stats.best_mutation) if user.stats.best_mutation else None
+        weight = f"{user.stats.best_weight:.1f} кг" if user.stats.best_weight else ''
         
         if crop and mut:
             mut_text = f"{mut['emoji']} " if mut['emoji'] else ""
-            best_harvest_str = f"{fmt.format_short_number(user.stats['best_harvest'])} ({mut_text}{crop['emoji']} {weight})" #type: ignore
+            best_harvest_str = f"{fmt.format_short_number(user.stats.best_harvest)} ({mut_text}{crop['emoji']} {weight})"
         else:
-            best_harvest_str = f"{fmt.format_short_number(user.stats['best_harvest'])} монет" #type: ignore
+            best_harvest_str = f"{fmt.format_short_number(user.stats.best_harvest)} монет"
 
     left_day_to_reg = (time_logic.now() - user.created_at) // 86400 if user.created_at else 0
     status_text = f"👑 <b>VIP активен еще <i>{fmt.format_time(left_time_vip)}</i></b>" if is_vip else '❌ <b>VIP не активен</b>'
@@ -262,7 +262,7 @@ def _upgrade_effect_text(cfg: dict, level: int) -> str:
 
 def _upgrade_status_line(user: User, key: str, price: int | None, cooldown_left: int) -> str:
     cfg = LAB_UPGRADES[key]
-    level = user.upgrades.get(key, 0)
+    level = getattr(user.upgrades, key, 0)
     
     if level >= cfg['max_level']: return '   ✅ <b>MAX</b>'
     if cooldown_left > 0: return f"   ⏱ Доступно через {fmt.format_time(cooldown_left)}"
@@ -274,7 +274,7 @@ def upgrade_text(user: User) -> str:
     
     for key in ['genetics', 'selection', 'agronomy', 'land']:
         cfg = LAB_UPGRADES[key]
-        level = user.upgrades.get(key, 0)
+        level = getattr(user.upgrades, key, 0)
         price = upg_logic.get_upgrade_price(user, key)
         cd_left = upg_logic.get_upgrade_cooldown_left(user, key)
         effect = _upgrade_effect_text(cfg, level)

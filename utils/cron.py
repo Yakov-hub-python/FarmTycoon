@@ -12,8 +12,8 @@ import config
 import db
 import logic.time as time_logic
 import logic.reminder as reminder_logic
-import texts
-import keyboards as kb
+import utils.texts as texts
+import utils.keyboards as kb
 
 logger = logging.getLogger(__name__)
 
@@ -187,7 +187,7 @@ async def _loop_reminders(bot: Bot):
 
 async def _loop_backups(bot: Bot):
     while True:
-        await asyncio.sleep(DAY / 2)
+        await asyncio.sleep(DAY / 3)
         try:
             await backup_cron(bot)
         except Exception as e:

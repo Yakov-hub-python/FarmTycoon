@@ -1,13 +1,13 @@
 from aiogram import Router
 
-from admin.backup import router as backup_router
-from admin.restore import router as restore_router
-from admin.delete_user import router as delete_router
-from admin.give_admin import router as give_router
-from admin.promo import router as promo_router
-from admin.reset import router as reset_router
-from admin.say import router as say_router
-from admin.stats import router as stats_router
+from .admin.backup import router as backup_router
+from .admin.restore import router as restore_router
+from .admin.delete_user import router as delete_router
+from .admin.give_admin import router as give_router
+from .admin.promo import router as promo_router
+from .admin.reset import router as reset_router
+from .admin.say import router as say_router
+from .admin.stats import router as stats_router
 
 router = Router(name='register_admin_commands')
 

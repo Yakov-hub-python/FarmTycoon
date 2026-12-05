@@ -7,7 +7,7 @@ from utils.texts import farm_text, harvest_text
 from utils.keyboards import farm_kb, after_harvest_kb
 from utils.funcs import safe_edit
 from models import User
-from callbacks.shop import show_shop
+from .shop import show_shop
 
 router = Router(name='farm_callback')
 
@@ -20,7 +20,7 @@ async def farm_callback(callback: CallbackQuery):
     await callback.answer()
     await render_farm(callback, user)
 
-@router.callback_query(F.data.startWith('slot:'))
+@router.callback_query(F.data.startswith('slot:'))
 async def slot_callback(callback: CallbackQuery):
     index = int(str(callback.data).split(':')[1])
     user = await get_user(callback.from_user.id)
@@ -28,7 +28,7 @@ async def slot_callback(callback: CallbackQuery):
     
     if not res['ok']:
         if res['error'] == 'not_ready':
-            await callback.answer('⏳ Ещё ${logic.format.formatTime(res.left)}')
+            await callback.answer(f'⏳ Ещё ${format.format_time(res['left'])}') #type: ignore
         elif res['error'] == 'empty':
             await callback.answer('🌱 Слот пуст. Выбери семена в магазине!')
             await show_shop(callback)
@@ -63,3 +63,11 @@ async def expand_callback(callback: CallbackQuery):
         if res['error'] == 'not_enough_coins':
             await callback.answer(f'💰 Не хватает монет. Нужно {format.format_number(res['price'])}', show_alert=True)
     await render_farm(callback, user)
+
+@router.callback_query(F.data == 'expand_max')
+async def expand_max_callback(callback: CallbackQuery):
+    await callback.answer(
+        '🏆 У тебя максимальное количество купленных грядок!\n'
+        'Чтобы получить больше — прокачивай «Землю» в лаборатории.',
+        show_alert=True,
+    )
