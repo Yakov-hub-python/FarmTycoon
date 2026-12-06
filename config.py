@@ -32,7 +32,7 @@ START_SLOTS = 8
 
 # ===== РАСШИРЕНИЕ =====
 SLOT_BASE_PRICE  = 5000
-SLOT_PRICE_MULT  = 3
+SLOT_PRICE_MULT  = 2.2
 SLOT_PRICE_FIRST = 9
 SLOT_MAX_COUNT   = 22
 SLOT_TOTAL_MAX   = 30
@@ -54,10 +54,20 @@ CROPS = {
         'grow_time': 90, 'seed': 100,
         'min_weight_kg': 2.0, 'max_weight_kg': 5.0, 'price_per_kg': 58,
     },
+    'potato': {
+        'name': 'Картофель', 'emoji': '🥔',
+        'grow_time': 120, 'seed': 200,
+        'min_weight_kg': 2.0, 'max_weight_kg': 4.0, 'price_per_kg': 130,
+    },
     'strawberry': {
         'name': 'Клубника', 'emoji': '🍓',
         'grow_time': 300, 'seed': 400,
         'min_weight_kg': 0.75, 'max_weight_kg': 2.5, 'price_per_kg': 550,
+    },
+    'rice': {
+        'name': 'Рис', 'emoji': '🍚',
+        'grow_time': 450, 'seed': 450,
+        'min_weight_kg': 2.0, 'max_weight_kg': 4.0, 'price_per_kg': 420,
     },
     'pepper': {
         'name': 'Перец', 'emoji': '🌶',
@@ -69,6 +79,11 @@ CROPS = {
         'grow_time': 450, 'seed': 800,
         'min_weight_kg': 5.5, 'max_weight_kg': 15.0, 'price_per_kg': 160,
     },
+    'eggplant': {
+        'name': 'Баклажан', 'emoji': '🍆',
+        'grow_time': 900, 'seed': 1300,
+        'min_weight_kg': 2.0, 'max_weight_kg': 4.0, 'price_per_kg': 1000,
+    },
     'tomato': {
         'name': 'Помидор', 'emoji': '🍅',
         'grow_time': 900, 'seed': 2000,
@@ -79,20 +94,35 @@ CROPS = {
         'grow_time': 1200, 'seed': 3000,
         'min_weight_kg': 3.5, 'max_weight_kg': 8.0, 'price_per_kg': 900,
     },
+    'broccoli': {
+        'name': 'Брокколи', 'emoji': '🥦',
+        'grow_time': 1200, 'seed': 4000,
+        'min_weight_kg': 3.0, 'max_weight_kg': 5.0, 'price_per_kg': 1600,
+    },
     'watermelon': {
         'name': 'Арбуз', 'emoji': '🍉',
         'grow_time': 1800, 'seed': 5000,
-        'min_weight_kg': 15.0, 'max_weight_kg': 25.0, 'price_per_kg': 350,
+        'min_weight_kg': 15.0, 'max_weight_kg': 25.0, 'price_per_kg': 600,
     },
     'peach': {
         'name': 'Персик', 'emoji': '🍑',
         'grow_time': 3600, 'seed': 12000,
         'min_weight_kg': 0.4, 'max_weight_kg': 0.8, 'price_per_kg': 31000,
     },
+    'asparagus': {
+        'name': 'Спаржа', 'emoji': '🥬',
+        'grow_time': 3600, 'seed': 20000,
+        'min_weight_kg': 1.0, 'max_weight_kg': 2.0, 'price_per_kg': 18000,
+    },
     'grape': {
         'name': 'Виноград', 'emoji': '🍇',
         'grow_time': 7200, 'seed': 30000,
         'min_weight_kg': 8.5, 'max_weight_kg': 15.0, 'price_per_kg': 3700,
+    },
+    'truffle': {
+        'name': 'Трюфель', 'emoji': '🍄',
+        'grow_time': 7200, 'seed': 50000,
+        'min_weight_kg': 4.0, 'max_weight_kg': 6.0, 'price_per_kg': 14000,
     },
     'pineapple': {
         'name': 'Ананас', 'emoji': '🍍',
@@ -125,13 +155,15 @@ CROPS = {
 
 CROP_LIST = [
     'crystalFruit', 'fireFlower', 'moonWheat', 'goldenGrape', 'pineapple',
-    'grape', 'peach', 'watermelon', 'corn', 'tomato', 'pumpkin', 'pepper',
-    'strawberry', 'carrot', 'cucumber', 'wheat',
+    'truffle', 'grape', 'asparagus', 'peach', 'watermelon', 'broccoli',
+    'corn', 'tomato', 'eggplant', 'pumpkin', 'pepper', 'rice', 'strawberry',
+    'potato', 'carrot', 'cucumber', 'wheat',
 ]
 
 CROP_ORDER = [
-    'wheat', 'cucumber', 'carrot', 'strawberry', 'pepper',
-    'pumpkin', 'tomato', 'corn', 'watermelon', 'peach', 'grape', 'pineapple',
+    'wheat', 'cucumber', 'carrot', 'potato', 'strawberry', 'rice',
+    'pepper', 'pumpkin', 'eggplant', 'tomato', 'corn', 'broccoli',
+    'watermelon', 'peach', 'asparagus', 'grape', 'truffle', 'pineapple',
 ]
 
 # ===== МУТАЦИИ =====
@@ -203,7 +235,7 @@ LOOTBOX = {
         'price': 10_000,
         'tagline': '💰 до 50 тыс.',
         'drops': [
-            {'chance': 65,  'type': 'coins', 'amount': 7_000},
+            {'chance': 65,  'type': 'coins', 'amount': 8_800},
             {'chance': 20,  'type': 'coins', 'amount': 10_000},
             {'chance': 10,  'type': 'coins', 'amount': 12_000},
             {'chance': 4,   'type': 'coins', 'amount': 15_000},
@@ -216,7 +248,7 @@ LOOTBOX = {
         'price': 100_000,
         'tagline': '💰 до 150 тыс. · 💎 VIP 2 дня\n🌱 0.3% — виноград или лунная пшеница',
         'drops': [
-            {'chance': 60,  'type': 'coins', 'amount': 70_000},
+            {'chance': 60,  'type': 'coins', 'amount': 93_000},
             {'chance': 20,  'type': 'coins', 'amount': 100_000},
             {'chance': 15,  'type': 'coins', 'amount': 120_000},
             {'chance': 3.7, 'type': 'coins', 'amount': 150_000},
@@ -230,7 +262,7 @@ LOOTBOX = {
         'price': 500_000,
         'tagline': '💰 до 2 млн · 💎 VIP 3 дня\n🌱 0.4% — огненный цветок',
         'drops': [
-            {'chance': 60,  'type': 'coins', 'amount': 350_000},
+            {'chance': 60,  'type': 'coins', 'amount': 465_000},
             {'chance': 20,  'type': 'coins', 'amount': 500_000},
             {'chance': 15,  'type': 'coins', 'amount': 600_000},
             {'chance': 3.5, 'type': 'coins', 'amount': 750_000},
@@ -245,7 +277,7 @@ LOOTBOX = {
         'price': 3_000_000,
         'tagline': '💰 до 6 млн · 💎 VIP 7 дней\n🌱 0.6% — кристальный плод',
         'drops': [
-            {'chance': 60,  'type': 'coins', 'amount': 2_100_000},
+            {'chance': 60,  'type': 'coins', 'amount': 2_800_000},
             {'chance': 20,  'type': 'coins', 'amount': 3_000_000},
             {'chance': 15,  'type': 'coins', 'amount': 3_600_000},
             {'chance': 3.2, 'type': 'coins', 'amount': 4_500_000},
@@ -271,11 +303,7 @@ REMINDER = {
 }
 
 # ===== СТРИКИ =====
-STREAK_REWARDS = [200, 300, 500, 700, 1000, 1500, 3000]
 STREAK_TZ_OFFSET_HOURS = 3
-BASE_REWARD_BONUS = 5000
-STREAK_BONUS = 1000
-BALANCE_DIVISOR = 100
-BALANCE_CAP = 5000
+
 # ===== ИВЕНТЫ =====
 # Пока нету

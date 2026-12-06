@@ -23,8 +23,9 @@ async def show_daily_claiming(callback: CallbackQuery):
     user = await get_user(callback.from_user.id)
     result = claim(user, now())
     if result['reward'] > 0:
+        reward = result['reward']
         user.coin += result['reward']
         await save_user(user)
-        await callback.answer(f'+{format_number(result['reward'])} монет! 🔥 День {user.streak_days}')
+        await callback.answer(f'+{format_number(reward)} монет! 🔥 День {user.streak_days}')
     
     await show_daily_menu(callback)

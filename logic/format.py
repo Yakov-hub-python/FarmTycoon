@@ -13,8 +13,7 @@ def format_number(n: int | float | str) -> str:
         val = float(n)
         if math.isnan(val) or math.isinf(val):
             return "0"
-        # f"{val:,}" ставит запятые (1,000,000), меняем их на пробелы
-        return f"{int(val):,}".replace(",", " ")
+        return f"{int(val):,}".replace(',', '.')
     except (ValueError, TypeError):
         return "0"
 

@@ -1,11 +1,9 @@
 from datetime import datetime, timezone, timedelta
 
-from config import STREAK_BONUS, STREAK_REWARDS, STREAK_TZ_OFFSET_HOURS, BASE_REWARD_BONUS, BALANCE_CAP, BALANCE_DIVISOR
+from config import STREAK_TZ_OFFSET_HOURS
 from models import User
 
-REWARDS = STREAK_REWARDS
 TZ_OFFSET = STREAK_TZ_OFFSET_HOURS
-
 
 def day_key(unix_sec: int) -> str:
     '''
@@ -19,6 +17,25 @@ def day_key(unix_sec: int) -> str:
     return datetime.fromtimestamp(unix_sec, tz).strftime('%Y-%m-%d')
 
 
+def calculate_reward(coin: int, day: int) -> int:
+    '''
+    Считает награду за указанный день стрика.
+
+    Принимает день явно — чтобы UI мог спросить награду за любой день,
+    а не только за текущий.
+
+    День стрика безлимитный, но награда капится на REWARD_DAY_CAP-м дне
+    (иначе топ со стриком 365 получал бы 365к/день и разгонял экономику).
+
+    :param coin: Баланс игрока в монетах
+    :param day: Номер дня стрика (1, 2, ..., 30, 365 — любой)
+    :return int: Награда в монетах
+    '''
+    balance_bonus = min(50000, coin // 100)
+    return 5000 + 1000 * day + balance_bonus
+
+
+
 def get_streak_state(user: User, now_sec: int) -> dict[str, bool | int]:
     '''
     Считает состояние ежедневной серии входов.
@@ -26,11 +43,12 @@ def get_streak_state(user: User, now_sec: int) -> dict[str, bool | int]:
     забор в 23:50 и в 00:10 следующего дня — это два разных дня серии.
     Серия продолжается, только если последний забор был «вчера» (или сегодня).
     Пропуск полного календарного дня сбрасывает серию на 1.
-    Дни выше длины таблицы наград дают последнюю (максимальную) награду.
+
+    День стрика безлимитный (растёт до бесконечности — для рекорда и будущих титулов).
 
     :param user: Данные игрока
     :param now_sec: Текущее Unix-время в секундах
-    :return dict: canClaim (can_claim), day, continues, nextReward (next_reward)
+    :return dict: can_claim, day, reward, continues
     '''
     today = day_key(now_sec)
     yesterday = day_key(now_sec - 24 * 60 * 60)
@@ -39,15 +57,17 @@ def get_streak_state(user: User, now_sec: int) -> dict[str, bool | int]:
 
     can_claim = not was_today
     if can_claim:
-        day = min(user.streak_days + 1, len(REWARDS)) if was_yesterday else 1
+        day = user.streak_days + 1 if was_yesterday else 1
     else:
-        day = min(user.streak_days, len(REWARDS))
-    reward: int = BASE_REWARD_BONUS + day * STREAK_BONUS + min(BALANCE_CAP, round(user.coin / BALANCE_DIVISOR))
+        day = user.streak_days
+
+    reward = calculate_reward(user.coin, day)
+
     return {
         'can_claim': can_claim,
         'day': day,
-        'continues': was_today or was_yesterday,
-        'next_reward': reward,
+        'reward': reward,
+        'continues': was_today or was_yesterday
     }
 
 
@@ -58,14 +78,19 @@ def claim(user: User, now_sec: int) -> dict[str, int]:
     но содержит защитный предохранитель от гонок: если забор уже был сегодня,
     возвращает reward: 0 и не мутирует ничего.
 
-    :param user: Данные игрока (мутируются поля streak_days / streak_best / streak_last_claim)
+    :param user: Данные игрока (мутируются streak_days / streak_best / streak_last_claim)
     :param now_sec: Текущее Unix-время в секундах
-    :return dict: Начисляемая награда в монетах (0 — если забор недоступен)
+    :return dict: reward (монеты), day (день стрика)
     '''
     state = get_streak_state(user, now_sec)
     if not state['can_claim']:
-        return {'reward': 0}
+        return {'reward': 0, 'day': state['day']}
+
     user.streak_days = state['day']
     user.streak_best = max(user.streak_best, state['day'])
     user.streak_last_claim = now_sec
-    return {'reward': state['next_reward']}
+
+    return {
+        'reward': state['reward'],
+        'day': state['day'],
+    }

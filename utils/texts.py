@@ -1,9 +1,10 @@
-from config import CROPS, CROP_ORDER, MUTATIONS, MUTATION_RANK, TITLES, LAB_UPGRADES, LOOTBOX, LOOTBOX_ORDER, STREAK_REWARDS
+from config import CROPS, CROP_ORDER, MUTATIONS, MUTATION_RANK, TITLES, LAB_UPGRADES, LOOTBOX, LOOTBOX_ORDER
 import logic.vip as vip_logic
 import logic.time as time_logic
 import logic.weather as weather_logic
 import logic.upgrades as upg_logic
 import logic.format as fmt
+import logic.daily as daily
 from models import User
 
 def escape_html(s: str | None) -> str:
@@ -309,45 +310,23 @@ def remind_text(ready_slots: list) -> str:
         f"<blockquote>🚜 <i>Не дай урожаю пропасть — забери его прямо сейчас!</i></blockquote>\n\n"
     )
 
-def remind_off_text() -> str:
-    return "🔕 <b>Напоминания отключены</b>\n\nВернуть: /remind on"
-
 def remind_status_text(user: User) -> str:
     if user.remind_enabled:
         return "🔔 Напоминания: включены\n\nВыключить: /remind off"
     return "🔕 Напоминания: выключены\n\nВключить: /remind on"
 
 def daily_text(user: User, state: dict) -> str:
-    rewards = STREAK_REWARDS
-    claimed = state['day'] - 1 if state['can_claim'] else state['day']
-    
-    cells = []
-    for i in range(1, len(rewards) + 1):
-        amount = fmt.format_short_number(rewards[i - 1])
-        if i <= claimed:
-            cells.append(f"✅{amount}")
-        elif i == state['day'] and state['can_claim']:
-            cells.append(f"🎁{amount}")
-        else:
-            cells.append(f"🔒{amount}")
-            
-    lines = [
-        "📅 <b>Ежедневный бонус</b>",
-        f"🔥 Серия: <b>{user.streak_days} дн.</b> <i>(рекорд: {user.streak_best})</i>",
-        ""
-    ]
-    
-    if not state['continues'] and user.streak_days > 0:
-        lines.extend(["⚠️ <i>Серия прервалась! Начинаем заново.</i>", ""])
-        
-    lines.append(f"<blockquote>{' ─ '.join(cells)}</blockquote>")
-    lines.append("")
-    
     if state['can_claim']:
-        lines.append(f"🎁 <b>Награда дня {state['day']} уже ждёт тебя!</b>")
+        return (
+            f"🔥 ЕЖЕДНЕВНЫЙ БОНУС\n\n"
+            f"📅 Твой стрик: День {user.streak_days}\n"
+            f"🏆 Рекорд: {user.streak_best}\n\n"
+            f"💰 Награда: {fmt.format_number(state['reward'])} монет"
+        )
     else:
-        next_day = min(state['day'] + 1, len(rewards))
-        max_note = ' (максимальная)' if state['day'] >= len(rewards) else ''
-        lines.append(f"✅ <i>Возвращайся завтра за наградой {next_day} дня{max_note}.</i>")
-        
-    return "\n".join(lines)
+        return (
+            f'✅ БОНУС ПОЛУЧЕН\n\n'
+            f'📅 Твой стрик: День {user.streak_days}\n'
+            f'🏆 Рекорд: {user.streak_best}\n\n'
+            f'💰 Сегодня получено: {fmt.format_number(state['reward'])} монет'
+        )

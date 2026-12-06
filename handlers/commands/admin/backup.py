@@ -20,9 +20,7 @@ router = Router(name='backup')
 
 @router.message(Command('backup'))
 async def backup_handler(message: Message) -> None:
-    '''Команда /backup — отправляет database.json админу.'''
     if not is_admin(message.from_user.id): #type: ignore
-        await message.reply('⛔ Доступ запрещён')
         return
 
     logger.info('📦 [BACKUP] Запрос от %s', message.from_user.id) #type: ignore

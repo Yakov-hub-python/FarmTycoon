@@ -230,6 +230,18 @@ def remind_kb() -> InlineKeyboardMarkup:
         [InlineKeyboardButton(text='🔕 Не напоминать', callback_data='remind_off')]
     ])
 
+def remind_menu_kb(user: User) -> InlineKeyboardMarkup:
+    if user.remind_enabled:
+        return InlineKeyboardMarkup(inline_keyboard=[
+            [InlineKeyboardButton(text='🔕 Выключить', callback_data='remind_off')],
+            [InlineKeyboardButton(text='⬅️ В меню', callback_data='menu')]
+        ])
+    else:
+        return InlineKeyboardMarkup(inline_keyboard=[
+            [InlineKeyboardButton(text='🔔 Включить', callback_data='remind_on')],
+            [InlineKeyboardButton(text='⬅️ В меню', callback_data='menu')]
+        ])
+
 def daily_kb(state: dict) -> InlineKeyboardMarkup:
     rows = []
     if state.get('can_claim'):

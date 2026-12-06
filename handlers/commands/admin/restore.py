@@ -29,7 +29,6 @@ async def _write_raw(path: Path, text: str) -> None:
 async def restore_handler(message: Message) -> None:
     '''Команда /restore — восстанавливает базу из JSON-файла (ответом на сообщение с файлом).'''
     if not is_admin(message.from_user.id): #type: ignore
-        await message.reply('⛔ Доступ запрещён')
         return
 
     # 1. Проверяем, что команда вызвана ответом на сообщение

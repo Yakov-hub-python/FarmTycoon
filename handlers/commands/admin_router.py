@@ -8,6 +8,8 @@ from .admin.promo import router as promo_router
 from .admin.reset import router as reset_router
 from .admin.say import router as say_router
 from .admin.stats import router as stats_router
+from .admin.find import router as find_router
+from .admin.help_admin import router as admin_help_router
 
 router = Router(name='register_admin_commands')
 
@@ -15,5 +17,6 @@ router.include_routers(
     backup_router, restore_router,
     delete_router, give_router,
     promo_router, reset_router,
-    say_router, stats_router
+    say_router, stats_router,
+    find_router, admin_help_router
 )

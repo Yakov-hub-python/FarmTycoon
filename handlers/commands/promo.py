@@ -46,7 +46,7 @@ async def _process_promo(message: Message, state: FSMContext, code: str) -> bool
 
     await state.clear()
     await message.answer(
-        f'🎉 Промокод активирован!\nВы получили: <b>{res["rewardText"]}</b>',
+        f'🎉 Промокод активирован!\nВы получили: <b>{res["reward_text"]}</b>',
         parse_mode='HTML',
     )
     return True
