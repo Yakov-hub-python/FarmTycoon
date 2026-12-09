@@ -1,11 +1,12 @@
 from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton, CopyTextButton
 from urllib.parse import quote
-from config import CROPS, CROP_ORDER, TITLES, LOOTBOX_ORDER, SLOT_MAX_COUNT, LAB_UPGRADES
+from config import CROPS, CROP_ORDER, TITLES, LOOTBOX, LOOTBOX_ORDER, SLOT_MAX_COUNT, LAB_UPGRADES, DAY
 import logic.time as time_logic
 import logic.format as fmt
 import logic.expand as expand_logic
 import logic.upgrades as upg_logic
 import logic.lootbox as lootbox_logic
+from logic.daily import day_key
 from models import User, Slot
 
 def _slot_label(i: int, slot: Slot | None, user: User) -> str:
@@ -54,7 +55,7 @@ def after_harvest_kb() -> InlineKeyboardMarkup:
         [InlineKeyboardButton(text='⬅️ В меню', callback_data='menu')]
     ])
 
-def farm_kb(user) -> InlineKeyboardMarkup:
+def farm_kb(user: User) -> InlineKeyboardMarkup:
     rows = []
     
     if any(time_logic.is_ready(slot, user) for slot in user.slots):
@@ -133,7 +134,7 @@ def tops_kb() -> InlineKeyboardMarkup:
         [InlineKeyboardButton(text='⬅️ В меню', callback_data='menu')]
     ])
 
-def friends_kb(user) -> InlineKeyboardMarkup:
+def friends_kb(user: User) -> InlineKeyboardMarkup:
     link = f"https://t.me/FarmTycoonGameBot?start=ref_{user.ref_code}"
     
     share_text = quote('Залетай на мою ферму! Получишь 1500 монет на старт 🚜')
@@ -144,7 +145,7 @@ def friends_kb(user) -> InlineKeyboardMarkup:
         [InlineKeyboardButton(text='⬅️ В меню', callback_data='menu')]
     ])
 
-def titles_kb(user) -> InlineKeyboardMarkup:
+def titles_kb(user: User) -> InlineKeyboardMarkup:
     rows = []
     if user.owned_titles:
         title_btns = []
@@ -169,7 +170,7 @@ def profile_kb() -> InlineKeyboardMarkup:
         [InlineKeyboardButton(text='⬅️ В меню', callback_data='menu')]
     ])
 
-def _upgrade_button(user, key: str) -> tuple[str, str]:
+def _upgrade_button(user: User, key: str) -> tuple[str, str]:
     cfg = LAB_UPGRADES[key]
     level = getattr(user.upgrades, key, 0)
     price = upg_logic.get_upgrade_price(user, key)
@@ -184,8 +185,29 @@ def _upgrade_button(user, key: str) -> tuple[str, str]:
         
     return f"{cfg['emoji']} · {fmt.format_short_number(price, 3)}", f"lab_buy_{key}" #type: ignore
 
-def upgrade_kb(user) -> InlineKeyboardMarkup:
-    order = ['genetics', 'selection', 'agronomy', 'land']
+def lab_main_kb() -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text='🌱 Ферма', callback_data='lab_tab:farm')],
+        [InlineKeyboardButton(text='🏪 Бизнес', callback_data='lab_tab:business')]
+    ])
+
+def lab_kb(user: User, tab: str = 'farm') -> InlineKeyboardMarkup:
+    rows = []
+    
+    if tab == 'farm':
+        order = ['genetics', 'selection', 'agronomy', 'land']
+        tabs_row = [
+            InlineKeyboardButton(text='🌱 Ферма ✅', callback_data='lab:noop'),
+            InlineKeyboardButton(text='🏪 Бизнес', callback_data='lab_tab:business')
+        ]
+    else:
+        order = ['wholesale', 'antidote', 'agronomist_expert', 'trade_agent']
+        tabs_row = [
+            InlineKeyboardButton(text='🌱 Ферма', callback_data='lab_tab:farm'),
+            InlineKeyboardButton(text='🏪 Бизнес ✅', callback_data='lab:noop')
+        ]
+        
+    rows.append(tabs_row)
     
     row1 = []
     for k in order[0:2]:
@@ -197,30 +219,55 @@ def upgrade_kb(user) -> InlineKeyboardMarkup:
         text, cb = _upgrade_button(user, k)
         row2.append(InlineKeyboardButton(text=text, callback_data=cb))
         
-    row3 = [
-        InlineKeyboardButton(text='🔄 Обновить', callback_data='lab:refresh'),
-        InlineKeyboardButton(text='⬅️ В меню', callback_data='menu')
-    ]
+    rows.append(row1)
+    rows.append(row2)
     
-    return InlineKeyboardMarkup(inline_keyboard=[row1, row2, row3])
+    rows.append([
+        InlineKeyboardButton(text='🔄 Обновить', callback_data=f'lab_tab:{tab}'),
+        InlineKeyboardButton(text='⬅️ В меню', callback_data='menu')
+    ])
+    
+    return InlineKeyboardMarkup(inline_keyboard=rows)
 
-def lootbox_kb() -> InlineKeyboardMarkup:
+def lootbox_kb(user: User) -> InlineKeyboardMarkup:
     rows = []
     buttons = []
-    
+
     for key in LOOTBOX_ORDER:
         box = lootbox_logic.get_lootbox(key)
-        if not box: continue
+        if not box:
+            continue
         buttons.append(
             InlineKeyboardButton(
                 text=f"{box['emoji']} {fmt.format_short_number(box['price'])}",
                 callback_data=f"lootbox_open:{key}"
             )
         )
-        
+
     for i in range(0, len(buttons), 2):
         rows.append(buttons[i:i+2])
-        
+
+    daily_box = LOOTBOX.get('daily')
+    if daily_box:
+        already_today = (
+            user.last_free_case > 0
+            and day_key(user.last_free_case) == day_key(time_logic.now())
+        )
+        if not already_today:
+            rows.append([
+                InlineKeyboardButton(
+                    text=daily_box['emoji'] + ' Ежедневный кейс',
+                    callback_data='lootbox_open:daily'
+                )
+            ])
+        else:
+            rows.append([
+                InlineKeyboardButton(
+                    text='🎁 Ежедневный кейс уже получен',
+                    callback_data='lootbox:daily_claimed_noop'
+                )
+            ])
+
     rows.append([InlineKeyboardButton(text='⬅️ В меню', callback_data='menu')])
     return InlineKeyboardMarkup(inline_keyboard=rows)
 

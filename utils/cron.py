@@ -13,12 +13,11 @@ import db
 import logic.time as time_logic
 import logic.reminder as reminder_logic
 import utils.texts as texts
-import utils.keyboards as kb
+from utils.keyboards import remind_kb
 
 logger = logging.getLogger(__name__)
 
-HOUR = 60 * 60
-DAY = 24 * HOUR
+
 FIRST_RUN_DELAY = 60
 MAX_BACKUP_SIZE = 45 * 1024 * 1024
 BACKUPS_TO_KEEP = 7
@@ -150,7 +149,7 @@ async def reminder_tick(bot: Bot):
                 chat_id=user.id,
                 text=texts.remind_text(ready_slots),
                 parse_mode="HTML",
-                reply_markup=kb.remind_kb()
+                reply_markup=remind_kb()
             )
             
         except TelegramForbiddenError:
@@ -187,7 +186,7 @@ async def _loop_reminders(bot: Bot):
 
 async def _loop_backups(bot: Bot):
     while True:
-        await asyncio.sleep(DAY / 3)
+        await asyncio.sleep(config.DAY / 3)
         try:
             await backup_cron(bot)
         except Exception as e:

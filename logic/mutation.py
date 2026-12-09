@@ -2,37 +2,51 @@ import config
 from models import User
 import random
 from typing import Literal
+from .upgrades import get_silver_boost, get_curse_resist
 
-
-def roll_mutation(user: User) -> Literal['common', 'silver', 'gold']:
-    '''
-    Рандомный выбор мутации по шансам.
-
-    :param user: Данные игрока
-    :return: Выпавшая мутация
-    '''
+def roll_mutation(user: User) -> str:
+    """
+    Ролл мутации с учётом лаборатории:
+      - genetics  → +gold
+      - expert    → +silver
+      - antidote  → −cursed (или обнуление)
+    cosmic не бустится лабораторией (только базовым шансом из конфига).
+    Сумма шансов нормализуется через 'common' как остаток.
+    """
     genetics = user.upgrades.genetics
-    gold_bonus = genetics * 0.005
-    gold_chance = min(0.5, 0.03 + gold_bonus)
+    gold_chance = min(0.5, 0.03 + genetics * 0.005)
+
+    silver_base = config.MUTATIONS['silver']['chance']
+    silver_chance = silver_base + get_silver_boost(user)
+
+    cursed_base = config.MUTATIONS.get('cursed', {}).get('chance', 0.0)
+    cursed_chance = cursed_base * (1 - get_curse_resist(user))
+
+    cosmic_chance = config.MUTATIONS.get('cosmic', {}).get('chance', 0.0)
+
+    common_chance = max(
+        0.0,
+        1.0 - gold_chance - silver_chance - cursed_chance - cosmic_chance
+    )
 
     chances = {
-        'gold': gold_chance,
-        'silver': config.MUTATIONS['silver']['chance'],
-        'common': max(0, 1 - gold_chance - config.MUTATIONS['silver']['chance'])
+        'cosmic': cosmic_chance,
+        'gold':   gold_chance,
+        'silver': silver_chance,
+        'cursed': cursed_chance,
+        'common': common_chance,
     }
 
     roll = random.random()
-    total = 0
-
+    total = 0.0
     for key in config.MUTATION_ROLL_ORDER:
-        total += chances[key]
+        total += chances.get(key, 0.0)
         if roll < total:
             return key
-
     return 'common'
 
 
-def reward_for_mutation(crop_key: str, mutation: Literal['common', 'silver', 'gold'], weight: int | float, weather_sell: int | float) -> int:
+def reward_for_mutation(crop_key: str, mutation: str, weight: int | float, weather_sell: int | float) -> int:
     '''
     Награда за культуру с учётом мутации и погоды.
 

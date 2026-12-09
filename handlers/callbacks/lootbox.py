@@ -14,7 +14,7 @@ router = Router(name='lootbox_callback')
 async def show_lootbox_menu(callback: CallbackQuery):
     await callback.answer()
     user = await get_user(callback.from_user.id)
-    await safe_edit(callback.message, lootbox_text(user), parse_mode='HTML', reply_markup=lootbox_kb())
+    await safe_edit(callback.message, lootbox_text(user), parse_mode='HTML', reply_markup=lootbox_kb(user))
 
 @router.callback_query(F.data.startswith('lootbox_open:'))
 async def show_lootbox_opening(callback: CallbackQuery):

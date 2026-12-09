@@ -26,13 +26,16 @@ NUMBER_UNITS = [
     {'label': 'тыс',  'value': 1_000},
 ]
 
+HOUR = 60 * 60
+DAY = 24 * HOUR
+
 # ===== СТАРТ =====
 START_COINS = 100
 START_SLOTS = 8
 
 # ===== РАСШИРЕНИЕ =====
 SLOT_BASE_PRICE  = 5000
-SLOT_PRICE_MULT  = 2.2
+SLOT_PRICE_MULT  = 1.5
 SLOT_PRICE_FIRST = 9
 SLOT_MAX_COUNT   = 22
 SLOT_TOTAL_MAX   = 30
@@ -168,13 +171,15 @@ CROP_ORDER = [
 
 # ===== МУТАЦИИ =====
 MUTATIONS = {
-    'common': {'name': 'Обычная',   'emoji': '',   'chance': 0.85, 'mult': 1.0},
-    'silver': {'name': 'Серебряная', 'emoji': '✨', 'chance': 0.12, 'mult': 1.5},
-    'gold':   {'name': 'Золотая',    'emoji': '🌟', 'chance': 0.03, 'mult': 3},
+    'cosmic': {'name': 'Космическая', 'emoji': '🌌', 'chance': 0.5,  'mult': 6.0},
+    'gold':   {'name': 'Золотая',     'emoji': '🌟', 'chance': 2.9,  'mult': 3.0},
+    'cursed': {'name': 'Проклятая',   'emoji': '💀', 'chance': 2.0,  'mult': 0.5},
+    'silver': {'name': 'Серебряная',  'emoji': '✨', 'chance': 11.7, 'mult': 1.5},
+    'common': {'name': 'Обычная',     'emoji': '',   'chance': 82.9, 'mult': 1.0},
 }
 
-MUTATION_ROLL_ORDER: list[Literal['common', 'silver', 'gold']] = ['gold', 'silver', 'common']
-MUTATION_RANK = {'common': 0, 'silver': 1, 'gold': 2}
+MUTATION_ROLL_ORDER: list = ['cosmic', 'cursed', 'gold', 'silver', 'common']
+MUTATION_RANK = {'cursed': 0, 'common': 1, 'silver': 2, 'gold': 3, 'cosmic': 4}
 
 # ===== ПОГОДА =====
 WEATHER = [
@@ -225,6 +230,34 @@ LAB_UPGRADES = {
         'base_price': 700000, 'price_multiplier': 2.5,
         'max_level': 8, 'cooldown_sec': 3600,
     },
+    'wholesale': {
+        'name': 'Оптовая закупка', 'emoji': '📦',
+        'desc': 'Снижает цену семян',
+        'effect_type': 'seed_discount', 'effect_per_level': -0.03,
+        'base_price': 200_000, 'price_multiplier': 2.5,
+        'max_level': 5, 'cooldown_sec': 3600,
+    },
+    'antidote': {
+        'name': 'Антидот', 'emoji': '💀',
+        'desc': 'Снижает шанс Проклятой мутации',
+        'effect_type': 'cursed_reduction', 'effect_per_level': -0.0067,
+        'base_price': 100_000, 'price_multiplier': 2.5,
+        'max_level': 3, 'cooldown_sec': 1800,
+    },
+    'agronomist_expert': {
+        'name': 'Агроном-эксперт', 'emoji': '⚡',
+        'desc': 'Ускоряет рост культур (складывается с Агрономией)',
+        'effect_type': 'growth_speed', 'effect_per_level': -0.04,
+        'base_price': 500_000, 'price_multiplier': 2.5,
+        'max_level': 5, 'cooldown_sec': 3600,
+    },
+    'trade_agent': {
+        'name': 'Торговый агент', 'emoji': '💰',
+        'desc': 'Повышает цену продажи урожая',
+        'effect_type': 'sell_bonus', 'effect_per_level': 0.02,
+        'base_price': 400_000, 'price_multiplier': 2.5,
+        'max_level': 5, 'cooldown_sec': 3600,
+    },
 }
 
 # ===== КЕЙСЫ =====
@@ -233,26 +266,26 @@ LOOTBOX = {
         'name': 'Обычный кейс',
         'emoji': '📦',
         'price': 10_000,
-        'tagline': '💰 до 50 тыс.',
+        'tagline': '💰 до 22 тыс. · EV 113%',
         'drops': [
-            {'chance': 65,  'type': 'coins', 'amount': 8_800},
-            {'chance': 20,  'type': 'coins', 'amount': 10_000},
-            {'chance': 10,  'type': 'coins', 'amount': 12_000},
-            {'chance': 4,   'type': 'coins', 'amount': 15_000},
-            {'chance': 1,   'type': 'coins', 'amount': 50_000, 'jackpot': True},
+            {'chance': 40,  'type': 'coins', 'amount': 9_000},
+            {'chance': 30,  'type': 'coins', 'amount': 11_200},
+            {'chance': 20,  'type': 'coins', 'amount': 13_000},
+            {'chance': 8,   'type': 'coins', 'amount': 16_000},
+            {'chance': 2,   'type': 'coins', 'amount': 22_000, 'jackpot': True},
         ],
     },
     'silver': {
         'name': 'Серебряный кейс',
         'emoji': '🥈',
         'price': 100_000,
-        'tagline': '💰 до 150 тыс. · 💎 VIP 2 дня\n🌱 0.3% — виноград или лунная пшеница',
+        'tagline': '💰 до 220 тыс. · 💎 VIP 2 дня\n🌱 0.3% — виноград или лунная пшеница · EV 113%',
         'drops': [
-            {'chance': 60,  'type': 'coins', 'amount': 93_000},
-            {'chance': 20,  'type': 'coins', 'amount': 100_000},
-            {'chance': 15,  'type': 'coins', 'amount': 120_000},
-            {'chance': 3.7, 'type': 'coins', 'amount': 150_000},
-            {'chance': 1,   'type': 'vip',   'days': 2},
+            {'chance': 40,  'type': 'coins', 'amount': 90_000}, 
+            {'chance': 30,  'type': 'coins', 'amount': 112_000},
+            {'chance': 20,  'type': 'coins', 'amount': 130_000},
+            {'chance': 8,   'type': 'coins', 'amount': 160_000},
+            {'chance': 1.7, 'type': 'coins', 'amount': 220_000}, 
             {'chance': 0.3, 'type': 'seed',  'pool': ['goldenGrape', 'moonWheat'], 'jackpot': True},
         ],
     },
@@ -260,35 +293,73 @@ LOOTBOX = {
         'name': 'Золотой кейс',
         'emoji': '🥇',
         'price': 500_000,
-        'tagline': '💰 до 2 млн · 💎 VIP 3 дня\n🌱 0.4% — огненный цветок',
+        'tagline': '💰 до 1.1 млн · 💎 VIP 3 дня\n🌱 0.4% — огненный цветок · EV 113%',
         'drops': [
-            {'chance': 60,  'type': 'coins', 'amount': 465_000},
-            {'chance': 20,  'type': 'coins', 'amount': 500_000},
-            {'chance': 15,  'type': 'coins', 'amount': 600_000},
-            {'chance': 3.5, 'type': 'coins', 'amount': 750_000},
-            {'chance': 1,   'type': 'vip',   'days': 3},
-            {'chance': 0.4, 'type': 'seed',  'pool': ['fireFlower']},
-            {'chance': 0.1, 'type': 'coins', 'amount': 2_000_000, 'jackpot': True},
+            {'chance': 40,  'type': 'coins', 'amount': 460_000},
+            {'chance': 30,  'type': 'coins', 'amount': 560_000}, 
+            {'chance': 20,  'type': 'coins', 'amount': 650_000}, 
+            {'chance': 8,   'type': 'coins', 'amount': 800_000}, 
+            {'chance': 1.6, 'type': 'coins', 'amount': 1_100_000},
+            {'chance': 0.4, 'type': 'seed',  'pool': ['fireFlower'],'jackpot': True},
+        ],
+    },
+    'platinum': {
+        'name': 'Платиновый кейс',
+        'emoji': '🪙',
+        'price': 1_500_000,
+        'tagline': '💰 до 3.3 млн · 💎 VIP 3 дня · EV 113%',
+        'drops': [
+            {'chance': 40,  'type': 'coins', 'amount': 1_350_000},
+            {'chance': 30,  'type': 'coins', 'amount': 1_680_000},
+            {'chance': 20,  'type': 'coins', 'amount': 1_950_000},
+            {'chance': 8,   'type': 'coins', 'amount': 2_400_000},
+            {'chance': 2,   'type': 'coins', 'amount': 3_300_000, 'jackpot': True},
         ],
     },
     'legendary': {
         'name': 'Легендарный кейс',
         'emoji': '💎',
         'price': 3_000_000,
-        'tagline': '💰 до 6 млн · 💎 VIP 7 дней\n🌱 0.6% — кристальный плод',
+        'tagline': '💰 до 6.5 млн · 💎 VIP 7 дней\n🌱 0.4% — кристальный плод · EV 112%',
         'drops': [
-            {'chance': 60,  'type': 'coins', 'amount': 2_800_000},
-            {'chance': 20,  'type': 'coins', 'amount': 3_000_000},
-            {'chance': 15,  'type': 'coins', 'amount': 3_600_000},
-            {'chance': 3.2, 'type': 'coins', 'amount': 4_500_000},
-            {'chance': 1,   'type': 'vip',   'days': 7},
-            {'chance': 0.6, 'type': 'seed',  'pool': ['crystalFruit']},
-            {'chance': 0.2, 'type': 'coins', 'amount': 6_000_000, 'jackpot': True},
+            {'chance': 40,  'type': 'coins', 'amount': 2_700_000},
+            {'chance': 30,  'type': 'coins', 'amount': 3_400_000},
+            {'chance': 20,  'type': 'coins', 'amount': 3_900_000},
+            {'chance': 8,   'type': 'coins', 'amount': 4_800_000},
+            {'chance': 1.6, 'type': 'coins', 'amount': 6_500_000},
+            {'chance': 0.4, 'type': 'seed',  'pool': ['crystalFruit'], 'jackpot': True},
+        ],
+    },
+    'mythic': {
+        'name': 'Мифический кейс',
+        'emoji': '🔮',
+        'price': 15_000_000,
+        'tagline': '💰 до 50 млн · 💎 VIP 10 дней · EV 113%',
+        'drops': [
+            {'chance': 40,  'type': 'coins', 'amount': 13_500_000},
+            {'chance': 30,  'type': 'coins', 'amount': 16_800_000},
+            {'chance': 20,  'type': 'coins', 'amount': 19_500_000},
+            {'chance': 8,   'type': 'coins', 'amount': 24_000_000},
+            {'chance': 1.5, 'type': 'vip',   'days': 10},
+            {'chance': 0.5, 'type': 'coins', 'amount': 50_000_000, 'jackpot': True},
+        ],
+    },
+    'daily': {
+        'name': 'Ежедневный кейс',
+        'emoji': '📅',
+        'price': 0,
+        'tagline': 'Бесплатно раз в 24 часа\n🌱 0.5% — редкое семя',
+        'drops': [
+            {'chance': 40,   'type': 'coins', 'amount': 5_000},
+            {'chance': 30,   'type': 'coins', 'amount': 8_000},
+            {'chance': 20,   'type': 'coins', 'amount': 12_000},
+            {'chance': 9.5,  'type': 'coins', 'amount': 15_000},
+            {'chance': 0.5,  'type': 'seed',  'pool': ['goldenGrape', 'moonWheat'], 'jackpot': True},
         ],
     },
 }
 
-LOOTBOX_ORDER = ['common', 'silver', 'gold', 'legendary']
+LOOTBOX_ORDER = ['common', 'silver', 'gold', 'platinum', 'legendary', 'mythic']
 SEED_FALLBACK_MULT = 0.66
 
 # ===== НАПОМИНАЛКА =====

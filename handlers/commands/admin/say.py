@@ -4,6 +4,7 @@ import logging
 from aiogram import Router
 from aiogram.filters import Command
 from aiogram.types import Message
+from aiogram.exceptions import TelegramBadRequest
 
 import db
 from utils.funcs import is_admin
@@ -27,13 +28,26 @@ async def say_handler(message: Message) -> None:
 
     users = await db.get_all_users()
     await message.reply(f'🚀 Рассылка для {len(users)} игроков...')
-
+    
+    use_raw = True
     success, failed = 0, 0
     safe = escape_html(text)
     for user in users:
         try:
-            await message.bot.send_message(int(user.id), safe, parse_mode='HTML')  # type: ignore
+            await message.bot.send_message(int(user.id), text if use_raw else safe, parse_mode='HTML')  # type: ignore
             success += 1
+        except TelegramBadRequest as e:
+            if use_raw and 'can\'t parse entities' in str(e).lower():
+                use_raw = False
+                try:
+                    await message.bot.send_message(int(user.id), safe, parse_mode='HTML')  # type: ignore
+                    success += 1
+                except Exception as e2:
+                    failed += 1
+                    logger.warning('[SAY] fallback failed to %s: %s', user.id, e2)
+            else:
+                failed += 1
+                logger.warning('[SAY] failed to %s: %s', user.id, e)
         except Exception as e:
             failed += 1
             logger.warning('[SAY] failed to %s: %s', user.id, e)

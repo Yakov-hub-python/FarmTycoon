@@ -5,11 +5,12 @@ from config import CROPS
 from logic.mutation import roll_mutation, reward_for_mutation
 from logic.weather import get_current_event
 from logic.vip import apply_vip_bonus
+from logic.upgrades import get_seed_price, get_sell_bonus
 
 from models import User, Slot
 
 
-def plant(user: User, crop_key: str, index: int | None = None) -> dict[str, bool | int | str]:
+def plant(user: User, crop_key: str, index: int | None = None) -> dict:
     '''
     Сажает семя в указанный слот (или в первый свободный).
     '''
@@ -27,7 +28,7 @@ def plant(user: User, crop_key: str, index: int | None = None) -> dict[str, bool
             return {'ok': False, 'error': 'slot_occupied'}
         target = index
 
-    seed_price = CROPS[crop_key]['seed']
+    seed_price = get_seed_price(user, crop_key)
     if user.coin < seed_price:
         return {'ok': False, 'error': 'not_enough_coins'}
 
@@ -43,15 +44,15 @@ def plant(user: User, crop_key: str, index: int | None = None) -> dict[str, bool
     return {'ok': True, 'slot': target, 'crop': crop_key}
 
 
-def roll_weight(crop_key: str) -> int:
+def roll_weight(crop_key: str) -> float:
     '''
     Роллит случайный вес урожая для указанной культуры.
     '''
     crop = CROPS[crop_key]
-    return random.randint(int(crop['min_weight_kg']), int(crop['max_weight_kg']))
+    return random.uniform(crop['min_weight_kg'], crop['max_weight_kg'])
 
 
-def harvest_slot(user: User, index: int) -> dict[str, bool | str | int | dict]:
+def harvest_slot(user: User, index: int) -> dict:
     '''
     Собирает урожай из указанного слота.
     '''
@@ -73,12 +74,14 @@ def harvest_slot(user: User, index: int) -> dict[str, bool | str | int | dict]:
     weight = roll_weight(slot.crop) * (1 + user.upgrades.selection * 0.05)
     sell_mult = slot.weather_sell or 1.0
 
-    mutation: str = 'common'  # 👈 фикс: инициализируем всегда
+    mutation: str = 'common'
     if crop.get('from_case', False):
         reward = reward_for_mutation(slot.crop, 'common', weight, 1.0)
     else:
         mutation = roll_mutation(user)
         reward = reward_for_mutation(slot.crop, mutation, weight, sell_mult)
+
+    reward = round(reward * (1 + get_sell_bonus(user)))
 
     reward = apply_vip_bonus(reward, user)
 

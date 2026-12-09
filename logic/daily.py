@@ -1,6 +1,6 @@
 from datetime import datetime, timezone, timedelta
 
-from config import STREAK_TZ_OFFSET_HOURS
+from config import STREAK_TZ_OFFSET_HOURS, DAY
 from models import User
 
 TZ_OFFSET = STREAK_TZ_OFFSET_HOURS
@@ -51,7 +51,7 @@ def get_streak_state(user: User, now_sec: int) -> dict[str, bool | int]:
     :return dict: can_claim, day, reward, continues
     '''
     today = day_key(now_sec)
-    yesterday = day_key(now_sec - 24 * 60 * 60)
+    yesterday = day_key(now_sec - DAY)
     was_today = user.streak_last_claim > 0 and day_key(user.streak_last_claim) == today
     was_yesterday = user.streak_last_claim > 0 and day_key(user.streak_last_claim) == yesterday
 

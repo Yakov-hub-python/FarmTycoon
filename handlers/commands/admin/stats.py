@@ -8,8 +8,6 @@ from logic import format, time as time_logic
 from utils.funcs import is_admin
 from utils.texts import display_name
 
-DAY = 24 * 60 * 60
-
 router = Router(name='stats')
 
 
@@ -34,14 +32,14 @@ async def stats_handler(message: Message) -> None:
     vip_count = vip_time = 0
 
     for user in users:
-        has_plant = any(s and (now - s.planted_at) < DAY for s in user.slots)
-        is_active = (now - user.last_collection < DAY) or has_plant
+        has_plant = any(s and (now - s.planted_at) < config.DAY for s in user.slots)
+        is_active = (now - user.last_collection < config.DAY) or has_plant
 
         if is_active:
             active += 1
-        if now - user.created_at < DAY:
+        if now - user.created_at < config.DAY:
             new += 1
-        if not is_active and (now - user.created_at > DAY * 7):
+        if not is_active and (now - user.created_at > config.DAY * 7):
             inactive += 1
 
         if user.referred_by:

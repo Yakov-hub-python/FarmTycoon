@@ -20,18 +20,25 @@ class Stats(BaseModel):
     best_weight: float = Field(default=0.0, description="Вес урожая (в кг) при установке рекорда")
 
 class Upgrades(BaseModel):
-    """Уровни прокачки лаборатории."""
     genetics: int = Field(default=0)
     selection: int = Field(default=0)
     agronomy: int = Field(default=0)
     land: int = Field(default=0)
+    wholesale: int = Field(default=0)
+    antidote: int = Field(default=0)
+    agronomist_expert: int = Field(default=0)
+    trade_agent: int = Field(default=0)  
 
 class UpgradeCooldowns(BaseModel):
-    """Время (unix) окончания кулдаунов для покупки следующих уровней лаборатории."""
+    """Unix-время окончания кулдаунов для покупки следующих уровней лаборатории."""
     genetics: int = Field(default=0)
     selection: int = Field(default=0)
     agronomy: int = Field(default=0)
     land: int = Field(default=0)
+    wholesale: int = Field(default=0)
+    antidote: int = Field(default=0)
+    agronomist_expert: int = Field(default=0)
+    trade_agent: int = Field(default=0)
 
 
 # ==========================================
@@ -72,6 +79,10 @@ class User(BaseModel):
     streak_best: int = Field(default=0)
     streak_last_claim: int = Field(default=0)
     last_collection: int = Field(default=0)
+    
+    # ===== КЕЙСЫ =====
+    last_free_case: int = 0
+    case_fail_count: int = 0
 
     # ===== СОЦИАЛКА И VIP =====
     referred_by: Optional[str] = Field(default=None)

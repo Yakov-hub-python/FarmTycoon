@@ -36,7 +36,7 @@ def add_vip_days(user: User, days: int, source: str = 'unknown'):
     
     time_now = now()
     start_from = user.vip_until if is_vip_active(user) else time_now
-    user.vip_until = start_from + (days * 24 * 60 * 60)
+    user.vip_until = start_from + (days * config.DAY)
     
     result_date = format_date(user.vip_until)
     print(f'[VIP] user={user.id} +{days}d source={source} result={result_date}')

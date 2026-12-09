@@ -22,7 +22,7 @@ async def show_titles(callback: CallbackQuery) -> None:
 
 @router.callback_query(F.data.startswith('equip_title:'))
 async def equip_title(callback: CallbackQuery) -> None:
-    title_id = str(callback.data).split(':')[2]
+    title_id = str(callback.data).split(':', 1)[1]
     user = await db.get_user(callback.from_user.id)
 
     if title_id == 'none':

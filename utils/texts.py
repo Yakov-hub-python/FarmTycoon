@@ -106,9 +106,11 @@ def farm_text(user: User) -> str:
     )
 
 def shop_text(user: User) -> str:
+    free_slots = sum(1 for slot in user.slots if slot is None)
     return (
         f"🛒 <b>МАГАЗИН СЕМЯН</b>\n\n"
-        f"💰 Баланс: <b>{fmt.format_number(user.coin)}</b> монет\n\n"
+        f"💰 Баланс: <b>{fmt.format_number(user.coin)}</b> монет\n"
+        f"🌱 Cвободно слотов: <b>{free_slots}/{len(user.slots)}</b>\n\n"
         f"Выбери количество (сверху) и нажми на семя:"
     )
 
@@ -253,12 +255,29 @@ def me_text(user: User) -> str:
     )
 
 def _upgrade_effect_text(cfg: dict, level: int) -> str:
+    """Возвращает строку с описанием текущего эффекта ветки."""
     value = level * cfg['effect_per_level']
     e_type = cfg['effect_type']
-    if e_type == 'goldChance': return f"+{value * 100:.1f}% к золотой мутации"
-    if e_type == 'weight': return f"+{value * 100:.0f}% к весу урожая"
-    if e_type == 'growthSpeed': return f"−{value * 100:.0f}% ко времени роста"
-    if e_type == 'slots': return f"+{value} {'слот' if value == 1 else 'слотов'}"
+
+    if e_type == 'gold_chance':
+        return f"+{value * 100:.1f}% к золотой мутации"
+    if e_type == 'weight':
+        return f"+{value * 100:.0f}% к весу урожая"
+    if e_type == 'growth_speed':
+        return f"−{value * 100:.0f}% ко времени роста"
+    if e_type == 'slots':
+        return f"+{int(value)} {'слот' if value == 1 else 'слотов'}"
+
+    # Бизнес (V2.4)
+    if e_type == 'seed_discount':
+        return f"−{value * 100:.0f}% к цене семян"
+    if e_type == 'curse_resist':
+        return f"−{value * 100:.0f}% к шансу проклятой мутации"
+    if e_type == 'mutation_silver_boost':
+        return f"+{value * 100:.0f}% к шансу серебряной мутации"
+    if e_type == 'sell_bonus':
+        return f"+{value * 100:.0f}% к цене продажи"
+
     return ''
 
 def _upgrade_status_line(user: User, key: str, price: int | None, cooldown_left: int) -> str:
@@ -270,10 +289,33 @@ def _upgrade_status_line(user: User, key: str, price: int | None, cooldown_left:
     if price is not None and user.coin < price: return f"   💰 Нужно {fmt.format_short_number(price)} (не хватает)"
     return f"   💰 Следующий: <b>{fmt.format_short_number(price)}</b> монет · ✅ Доступно" #type: ignore
 
-def upgrade_text(user: User) -> str:
-    text = "🧪 <b>ЛАБОРАТОРИЯ АГРОНОМА</b>\n\nПрокачивай ветки — усиливай ферму. У каждой ветки свой кулдаун.\n\n"
+def lab_main_menu_text(user: User) -> str:
+    '''
+    Текст главного меню лаборатории, где игрок выбирает вкладку (Ферма или Бизнес).
+    '''
+    return (
+        f"🧪 <b>ЛАБОРАТОРИЯ АГРОНОМА</b>\n\n"
+        f"Здесь ты прокачиваешь свои навыки. Выбери направление:\n\n"
+        f"🌱 <b>Ферма</b> — увеличивает урожайность, скорость роста и шанс мутаций.\n"
+        f"🏪 <b>Бизнес</b> — снижает расходы, защищает от неудач и повышает цены.\n\n"
+        f"💰 Твой баланс: <b>{fmt.format_number(user.coin)}</b> монет\n\n"
+        f"👇 Выбери вкладку:"
+    )
+
+
+def lab_farm_text(user: User) -> str:
+    '''
+    Текст вкладки "Ферма" в лаборатории (старые 4 ветки).
+    '''
+    text = (
+        "🌱 <b>ЛАБОРАТОРИЯ: ФЕРМА</b>\n"
+        "Прокачивай ветки — усиливай ферму. У каждой ветки свой кулдаун.\n\n"
+    )
     
-    for key in ['genetics', 'selection', 'agronomy', 'land']:
+    # Ветки, относящиеся к ферме
+    farm_upgrades = ['genetics', 'selection', 'agronomy', 'land']
+    
+    for key in farm_upgrades:
         cfg = LAB_UPGRADES[key]
         level = getattr(user.upgrades, key, 0)
         price = upg_logic.get_upgrade_price(user, key)
@@ -285,7 +327,35 @@ def upgrade_text(user: User) -> str:
         if effect: text += f"   {effect}\n"
         text += _upgrade_status_line(user, key, price, cd_left) + "\n\n"
         
-    text += f"💰 Твой баланс: <b>{fmt.format_number(user.coin)}</b> монет\n"
+    text += f"💰 Твой баланс: <b>{fmt.format_number(user.coin)}</b> монет"
+    return text
+
+
+def lab_business_text(user: User) -> str:
+    '''
+    Текст вкладки "Бизнес" в лаборатории (новые 4 ветки).
+    '''
+    text = (
+        "🏪 <b>ЛАБОРАТОРИЯ: БИЗНЕС</b>\n"
+        "Прокачивай ветки — улучшай экономику. У каждой ветки свой кулдаун.\n\n"
+    )
+    
+    # Ветки, относящиеся к бизнесу
+    business_upgrades = ['wholesale', 'antidote', 'agronomist_expert', 'trade_agent']
+    
+    for key in business_upgrades:
+        cfg = LAB_UPGRADES[key]
+        level = getattr(user.upgrades, key, 0)
+        price = upg_logic.get_upgrade_price(user, key)
+        cd_left = upg_logic.get_upgrade_cooldown_left(user, key)
+        effect = _upgrade_effect_text(cfg, level)
+        
+        text += f"{cfg['emoji']} <b>{cfg['name']}</b> — ур. {level}/{cfg['max_level']}\n"
+        text += f"   {cfg['desc']}\n"
+        if effect: text += f"   {effect}\n"
+        text += _upgrade_status_line(user, key, price, cd_left) + "\n\n"
+        
+    text += f"💰 Твой баланс: <b>{fmt.format_number(user.coin)}</b> монет"
     return text
 
 def lootbox_text(user: User) -> str:
