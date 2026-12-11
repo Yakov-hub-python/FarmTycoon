@@ -84,7 +84,7 @@ def harvest_slot(user: User, index: int) -> dict:
     reward = round(reward * (1 + get_sell_bonus(user)))
 
     reward = apply_vip_bonus(reward, user)
-
+    
     if reward > user.stats.best_harvest:
         user.stats.best_harvest = reward
         user.stats.best_crop = slot.crop

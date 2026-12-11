@@ -138,7 +138,6 @@ def open_lootbox(user: User, lootbox_key: str, now_sec: int = now()) -> dict:
     if not reward_text:
         reward_text = '✅ Награда'
 
-    # Pity bookkeeping — только для обычных seed-кейсов
     if seed_tier:
         if seed_obtained:
             user.case_fail_count = 0

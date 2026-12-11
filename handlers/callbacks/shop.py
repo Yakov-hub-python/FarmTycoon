@@ -1,7 +1,7 @@
 from aiogram import Router, F
 from aiogram.types import CallbackQuery
 
-from logic import format, plant
+from logic import format, plant, upgrades
 from db import get_user, save_user
 from utils.funcs import safe_edit
 from utils.texts import shop_text
@@ -12,7 +12,7 @@ router = Router(name='shop_callback')
 
 async def show_shop(callback: CallbackQuery, count: int = 1):
     user = await get_user(callback.from_user.id)
-    return await safe_edit(callback.message, shop_text(user), parse_mode='HTML', reply_markup=shop_kb(count))
+    return await safe_edit(callback.message, shop_text(user), parse_mode='HTML', reply_markup=shop_kb(user, count))
 
 @router.callback_query(F.data == 'shop')
 async def shop_callback(callback: CallbackQuery):
@@ -30,7 +30,10 @@ async def buy_to_shop(callback: CallbackQuery):
     crop_key: str = args[1]
     count: int = int(args[2])
     user = await get_user(callback.from_user.id)
-    total_cost: int = CROPS[crop_key]['seed'] * count
+    
+    # ИСПОЛЬЗУЕМ ФУНКЦИЮ С УЧЕТОМ СКИДКИ
+    total_cost: int = upgrades.get_seed_price(user, crop_key) * count 
+    
     if user.coin < total_cost:
         return await callback.answer(f'💰 Не хватает монет! Нужно {format.format_number(total_cost)}', show_alert=True)
     
@@ -40,7 +43,7 @@ async def buy_to_shop(callback: CallbackQuery):
     
     for _ in range(count):
         plant.plant(user, crop_key)
-    
+        
     await save_user(user)
-    await callback.answer(f'✅ Посажено {count} шт. {CROPS[crop_key]['name']}')
+    await callback.answer(f'✅ Посажено {count} шт. {CROPS[crop_key]["name"]}')
     await show_shop(callback, count)

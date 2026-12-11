@@ -7,7 +7,7 @@ from .menu import router as menu_router
 from .me import router as me_router
 from .promo import router as promo_router
 from .remind import router as remind_router
-from .setnick import router as setnick_router
+from .nick import router as setnick_router
 from .start import router as start_router
 from .top import router as top_router
 from .cancel import router as cancel_router

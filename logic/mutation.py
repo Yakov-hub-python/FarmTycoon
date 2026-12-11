@@ -7,27 +7,29 @@ from .upgrades import get_silver_boost, get_curse_resist
 def roll_mutation(user: User) -> str:
     """
     Ролл мутации с учётом лаборатории:
-      - genetics  → +gold
-      - expert    → +silver
-      - antidote  → −cursed (или обнуление)
+        - genetics  → +gold
+        - expert    → +silver
+        - antidote  → −cursed (или обнуление)
     cosmic не бустится лабораторией (только базовым шансом из конфига).
     Сумма шансов нормализуется через 'common' как остаток.
     """
     genetics = user.upgrades.genetics
     gold_chance = min(0.5, 0.03 + genetics * 0.005)
 
+    # Защита: если в конфиге проценты (например, 11.7), переводим в доли (0.117)
     silver_base = config.MUTATIONS['silver']['chance']
+    if silver_base > 1.0: silver_base /= 100.0
     silver_chance = silver_base + get_silver_boost(user)
 
     cursed_base = config.MUTATIONS.get('cursed', {}).get('chance', 0.0)
-    cursed_chance = cursed_base * (1 - get_curse_resist(user))
+    if cursed_base > 1.0: cursed_base /= 100.0
+    cursed_chance = max(0.0, cursed_base * (1 - get_curse_resist(user))) # max(0.0) защищает от минуса
 
     cosmic_chance = config.MUTATIONS.get('cosmic', {}).get('chance', 0.0)
+    if cosmic_chance > 1.0: cosmic_chance /= 100.0
 
-    common_chance = max(
-        0.0,
-        1.0 - gold_chance - silver_chance - cursed_chance - cosmic_chance
-    )
+    # Обычная мутация — это всё, что осталось
+    common_chance = max(0.0, 1.0 - gold_chance - silver_chance - cursed_chance - cosmic_chance)
 
     chances = {
         'cosmic': cosmic_chance,
@@ -44,7 +46,6 @@ def roll_mutation(user: User) -> str:
         if roll < total:
             return key
     return 'common'
-
 
 def reward_for_mutation(crop_key: str, mutation: str, weight: int | float, weather_sell: int | float) -> int:
     '''

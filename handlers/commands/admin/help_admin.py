@@ -30,6 +30,10 @@ ADMIN_HELP = (
     '├ <code>/find @DeD</code>\n'
     '└ <code>/find долбабіб</code>\n\n'
 
+    '<code>/setnick &lt;ID&gt; &lt;НовыйНик&gt;</code>\n'
+    '<i>Сменить ник игроку (работает только по ID).</i>\n'
+    '└ <code>/setnick 5685152704 Игрок</code>\n\n'
+
     '<code>/delete_user &lt;ID | @username | ник&gt; [confirm]</code>\n'
     '<i>Удаление игрока навсегда.</i> Без <code>confirm</code> — покажет карточку.\n'
     '├ <code>/delete_user 123456</code>\n'

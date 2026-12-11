@@ -28,7 +28,7 @@ async def slot_callback(callback: CallbackQuery):
     
     if not res['ok']:
         if res['error'] == 'not_ready':
-            await callback.answer(f'⏳ Ещё ${format.format_time(res['left'])}') #type: ignore
+            await callback.answer(f'⏳ Ещё {format.format_time(res['left'])}') #type: ignore
         elif res['error'] == 'empty':
             await callback.answer('🌱 Слот пуст. Выбери семена в магазине!')
             await show_shop(callback)

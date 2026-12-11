@@ -79,7 +79,8 @@ def menu_text(user: User) -> str:
     vip_status = f"👑 <b>VIP активен еще {fmt.format_time(left_time_vip)}</b>\n" if vip_logic.is_vip_active(user) else "❌ <b>VIP не активен</b>\n"
     
     return (
-        f"🌾 <b>FARM TYCOON</b>\n\n"
+        f"🌾 <b>FARM TYCOON</b>\n"
+        "📢 <b><i>Официальный канал: @dedayson_news</i></b>\n\n"
         f"👤 Ник: <b>{display_name(user)}</b>\n"
         f"💰 Баланс: <b>{fmt.format_number(user.coin)}</b> монет\n"
         f"💎 VIP: {vip_status}"

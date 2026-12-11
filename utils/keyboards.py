@@ -95,7 +95,7 @@ def farm_kb(user: User) -> InlineKeyboardMarkup:
     
     return InlineKeyboardMarkup(inline_keyboard=rows)
 
-def shop_kb(count: int = 1) -> InlineKeyboardMarkup:
+def shop_kb(user: User, count: int = 1) -> InlineKeyboardMarkup:
     rows = []
     
     # Кнопки количества
@@ -112,7 +112,7 @@ def shop_kb(count: int = 1) -> InlineKeyboardMarkup:
     # Семена (по 3 в ряд)
     seed_btns = [
         InlineKeyboardButton(
-            text=f"{CROPS[key]['emoji']} {fmt.format_short_number(CROPS[key]['seed'] * count)}",
+            text=f"{CROPS[key]['emoji']} {fmt.format_short_number(upg_logic.get_seed_price(user, key) * count)}",
             callback_data=f"plant:{key}:{count}"
         ) for key in CROP_ORDER
     ]
@@ -187,8 +187,11 @@ def _upgrade_button(user: User, key: str) -> tuple[str, str]:
 
 def lab_main_kb() -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(inline_keyboard=[
-        [InlineKeyboardButton(text='🌱 Ферма', callback_data='lab_tab:farm')],
-        [InlineKeyboardButton(text='🏪 Бизнес', callback_data='lab_tab:business')]
+        [
+            InlineKeyboardButton(text='🌱 Ферма', callback_data='lab_tab:farm'),
+            InlineKeyboardButton(text='🏪 Бизнес', callback_data='lab_tab:business')
+        ],
+        [InlineKeyboardButton(text='⬅️ В меню', callback_data='menu')]
     ])
 
 def lab_kb(user: User, tab: str = 'farm') -> InlineKeyboardMarkup:
@@ -249,11 +252,7 @@ def lootbox_kb(user: User) -> InlineKeyboardMarkup:
 
     daily_box = LOOTBOX.get('daily')
     if daily_box:
-        already_today = (
-            user.last_free_case > 0
-            and day_key(user.last_free_case) == day_key(time_logic.now())
-        )
-        if not already_today:
+        if day_key(time_logic.now()) != day_key(user.last_free_case):
             rows.append([
                 InlineKeyboardButton(
                     text=daily_box['emoji'] + ' Ежедневный кейс',

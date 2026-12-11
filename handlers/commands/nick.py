@@ -7,7 +7,7 @@ from aiogram.fsm.state import State, StatesGroup
 from db import get_user, save_user
 from utils.texts import escape_html
 
-router = Router(name='setnick_command')
+router = Router(name='nick_command')
 
 # ===== СОСТОЯНИЯ =====
 class SetNickStates(StatesGroup):
@@ -47,7 +47,7 @@ async def _validate_and_save(message: Message, state: FSMContext, raw_nickname: 
     await message.answer(f'✅ Ник изменён: {escape_html(nickname)}', parse_mode='HTML')
     return True
 
-@router.message(Command('setnick'))
+@router.message(Command('nick'))
 async def set_nick(message: Message, command: CommandObject, state: FSMContext) -> None:
     if command.args:
         await _validate_and_save(message, state, command.args)

@@ -28,13 +28,18 @@ def ready_at(slot: Slot | None, user: User) -> int | None:
         return None
 
     grow_time = crop['grow_time']
-    if user.straw_hat:
+    if getattr(user, 'straw_hat', False):
         grow_time *= 0.98
 
     agronomy = user.upgrades.agronomy
     agronomy_mult = max(0.2, 1 - agronomy * 0.05)
+    
+    agronomist_lvl = getattr(user.upgrades, 'agronomist_expert', 0)
+    agronomist_mult = max(0.2, 1 - agronomist_lvl * 0.04)
 
-    return slot.planted_at + (grow_time * (slot.weather_growth or 1.0) * agronomy_mult)
+    final_grow_time = max(1.0, grow_time * (slot.weather_growth or 1.0) * agronomy_mult * agronomist_mult)
+    
+    return int(slot.planted_at + final_grow_time)
 
 
 def time_left(slot: Slot | None, user: User) -> int:
