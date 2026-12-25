@@ -390,7 +390,7 @@ def daily_text(user: User, state: dict) -> str:
     if state['can_claim']:
         return (
             f"🔥 ЕЖЕДНЕВНЫЙ БОНУС\n\n"
-            f"📅 Твой стрик: День {user.streak_days}\n"
+            f"📅 Твой стрик: День {state['day']}\n"
             f"🏆 Рекорд: {user.streak_best}\n\n"
             f"💰 Награда: {fmt.format_number(state['reward'])} монет"
         )
@@ -399,5 +399,5 @@ def daily_text(user: User, state: dict) -> str:
             f'✅ БОНУС ПОЛУЧЕН\n\n'
             f'📅 Твой стрик: День {user.streak_days}\n'
             f'🏆 Рекорд: {user.streak_best}\n\n'
-            f'💰 Сегодня получено: {fmt.format_number(state['reward'])} монет'
+            f'💰 Сегодняшняя награда уже получена'
         )

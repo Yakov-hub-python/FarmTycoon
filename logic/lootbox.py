@@ -1,11 +1,9 @@
 import math
 import random
-import time
 
 import config
 from logic import vip
 from logic import plant
-from logic.daily import day_key
 from logic.format import format_short_number
 from logic.time import now
 from models import User
@@ -66,11 +64,11 @@ def plural_days(days: int) -> str:
     return 'дней'
 
 
-def open_lootbox(user: User, lootbox_key: str, now_sec: int = now()) -> dict:
+def open_lootbox(user: User, lootbox_key: str, now_sec: int | None = None) -> dict:
     """Открывает кейс. НЕ сохраняет пользователя — это делает хендлер.
 
     Для lootbox_key == 'daily':
-      - проверка «уже получен сегодня» по календарному дню (day_key, UTC+3);
+      - повторное открытие доступно через 24 часа после предыдущего;
       - цена не списывается;
       - после успеха user.last_free_case = now_sec.
     """
@@ -81,8 +79,8 @@ def open_lootbox(user: User, lootbox_key: str, now_sec: int = now()) -> dict:
     is_daily = (lootbox_key == 'daily')
 
     if is_daily:
-        now_sec = now_sec if now_sec is not None else int(time.time())
-        if user.last_free_case > 0 and day_key(user.last_free_case) == day_key(now_sec):
+        now_sec = now() if now_sec is None else now_sec
+        if user.last_free_case > 0 and now_sec - user.last_free_case < config.DAY:
             return {'ok': False, 'error': 'daily_already_claimed'}
         price = 0
     else:

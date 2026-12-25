@@ -40,8 +40,8 @@ def test_roll_lootbox_drop_none():
 # ===== ТЕСТЫ КОМПЕНСАЦИИ ЗА СЕМЯ =====
 
 def test_get_seed_fallback():
-    # goldenGrape: 500 кг × 1200 мон/кг × 0.66 = 396 000
-    assert get_seed_fallback({'max_weight_kg': 500, 'price_per_kg': 1200}) == 396_000
+    # 500 кг × 1200 мон/кг × 0.8 = 480 000
+    assert get_seed_fallback({'max_weight_kg': 500, 'price_per_kg': 1200}) == 480_000
 
 def test_get_seed_fallback_bad_data():
     assert get_seed_fallback(None) == 0
@@ -67,6 +67,23 @@ def test_open_lootbox_no_money(dummy_user):
     assert res['ok'] is False
     assert res['error'] == 'not_enough_coins'
     assert dummy_user.coin == 100
+
+def test_open_daily_case_uses_a_rolling_24_hour_cooldown(dummy_user):
+    first_claim = 1_800_000_000
+    with patch('logic.lootbox.now', side_effect=[
+        first_claim,
+        first_claim + 24 * 60 * 60 - 1,
+        first_claim + 24 * 60 * 60,
+    ]), patch('logic.lootbox.roll_lootbox_drop', return_value={'type': 'coins', 'amount': 1000}):
+        first = open_lootbox(dummy_user, 'daily')
+        too_soon = open_lootbox(dummy_user, 'daily')
+        ready_again = open_lootbox(dummy_user, 'daily')
+
+    assert first['ok'] is True
+    assert too_soon['error'] == 'daily_already_claimed'
+    assert ready_again['ok'] is True
+    assert dummy_user.last_free_case == first_claim + 24 * 60 * 60
+    assert dummy_user.coin == 3000
 
 @patch('logic.lootbox.roll_lootbox_drop')
 def test_open_lootbox_coins(mock_roll, dummy_user):
@@ -109,8 +126,8 @@ def test_open_lootbox_seed_fallback(mock_roll, mock_plant, dummy_user):
     res = open_lootbox(dummy_user, 'silver')
 
     assert res['ok'] is True
-    # 200 000 - 100 000 (кейс) + 396 000 (компенсация)
-    assert dummy_user.coin == 496_000
+    # Golden grape: 200 000 - 100 000 (кейс) + 96 000 (компенсация)
+    assert dummy_user.coin == 196_000
     assert 'Нет грядок' in res['text'] #type: ignore
 
 @patch('logic.lootbox.roll_lootbox_drop')

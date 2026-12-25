@@ -6,7 +6,6 @@ import logic.format as fmt
 import logic.expand as expand_logic
 import logic.upgrades as upg_logic
 import logic.lootbox as lootbox_logic
-from logic.daily import day_key
 from models import User, Slot
 
 def _slot_label(i: int, slot: Slot | None, user: User) -> str:
@@ -57,9 +56,6 @@ def after_harvest_kb() -> InlineKeyboardMarkup:
 
 def farm_kb(user: User) -> InlineKeyboardMarkup:
     rows = []
-    
-    if any(time_logic.is_ready(slot, user) for slot in user.slots):
-        rows.append([InlineKeyboardButton(text='🧺 Собрать всё', callback_data='harvest_all')])
         
     slot_btns = [
         InlineKeyboardButton(text=_slot_label(i, slot, user), callback_data=f"slot:{i}")
@@ -70,6 +66,9 @@ def farm_kb(user: User) -> InlineKeyboardMarkup:
         
     lab_slots = user.upgrades.land
     money_slots = len(user.slots) - lab_slots
+
+    if any(time_logic.is_ready(slot, user) for slot in user.slots):
+        rows.append([InlineKeyboardButton(text='🧺 Собрать всё', callback_data='harvest_all')])
     
     if money_slots < SLOT_MAX_COUNT:
         price = expand_logic.next_slot_price(user)
@@ -252,7 +251,9 @@ def lootbox_kb(user: User) -> InlineKeyboardMarkup:
 
     daily_box = LOOTBOX.get('daily')
     if daily_box:
-        if day_key(time_logic.now()) != day_key(user.last_free_case):
+        now_sec = time_logic.now()
+        remaining = user.last_free_case + DAY - now_sec
+        if remaining <= 0:
             rows.append([
                 InlineKeyboardButton(
                     text=daily_box['emoji'] + ' Ежедневный кейс',
@@ -262,7 +263,7 @@ def lootbox_kb(user: User) -> InlineKeyboardMarkup:
         else:
             rows.append([
                 InlineKeyboardButton(
-                    text='🎁 Ежедневный кейс уже получен',
+                    text=f'🎁 Следующий кейс через {fmt.format_short_time(remaining, max_units=1)}',
                     callback_data='lootbox:daily_claimed_noop'
                 )
             ])
